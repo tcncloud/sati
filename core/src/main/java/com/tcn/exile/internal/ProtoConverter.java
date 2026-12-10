@@ -458,7 +458,9 @@ public final class ProtoConverter {
         m.getStatusMessage(),
         m.hasUpdateTime() ? toInstant(m.getUpdateTime()) : null,
         m.getOrgId(),
-        m.getMetadataMap());
+        m.getMetadataMap(),
+        m.getCampaignSid(),
+        m.getCustomerAddress());
   }
 
   // ---- Struct ↔ Map ----

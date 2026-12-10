@@ -12,4 +12,7 @@ public record MessageStatusEvent(
     String statusMessage,
     Instant updateTime,
     String orgId,
-    Map<String, String> metadata) {}
+    Map<String, String> metadata,
+    String campaignSid,
+    // the customer's phone or email
+    String customerAddress) {}
