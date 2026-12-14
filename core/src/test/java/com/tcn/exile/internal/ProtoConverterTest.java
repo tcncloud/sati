@@ -507,6 +507,8 @@ class ProtoConverterTest {
             .setUpdateTime(com.google.protobuf.Timestamp.newBuilder().setSeconds(1792086130))
             .setOrgId("O-1")
             .putMetadata("letterCode", "PMT01")
+            .setCampaignSid("1824602878072848625")
+            .setCustomerAddress("+18015551234")
             .build();
 
     var java = ProtoConverter.toMessageStatusEvent(proto);
@@ -519,6 +521,25 @@ class ProtoConverterTest {
     assertEquals(Instant.parse("2026-10-15T17:42:10Z"), java.updateTime());
     assertEquals("O-1", java.orgId());
     assertEquals("PMT01", java.metadata().get("letterCode"));
+    assertEquals("1824602878072848625", java.campaignSid());
+    assertEquals("+18015551234", java.customerAddress());
+  }
+
+  @Test
+  void messageStatusEventStopReply() {
+    var java =
+        ProtoConverter.toMessageStatusEvent(
+            build.buf.gen.tcnapi.exile.gate.v3.MessageStatus.newBuilder()
+                .setChannel(build.buf.gen.tcnapi.exile.gate.v3.MessageStatus.Channel.CHANNEL_SMS)
+                .setStatus(build.buf.gen.tcnapi.exile.gate.v3.MessageStatus.Status.STATUS_OPTED_OUT)
+                .setCampaignSid("908776146207663394")
+                .setCustomerAddress("+16477979824")
+                .build());
+    assertEquals("OPTED_OUT", java.status());
+    assertEquals("", java.messageRef());
+    assertEquals("908776146207663394", java.campaignSid());
+    assertEquals("+16477979824", java.customerAddress());
+    assertTrue(java.metadata().isEmpty());
   }
 
   @Test

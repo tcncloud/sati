@@ -16,6 +16,8 @@ run {
 }
 
 shadowJar {
+	// Shadow 9 drops duplicate service files before merging; gRPC needs them all
+	duplicatesStrategy = DuplicatesStrategy.INCLUDE
 	mergeServiceFiles()
 }
 

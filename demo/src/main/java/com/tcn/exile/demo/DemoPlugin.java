@@ -1,6 +1,7 @@
 package com.tcn.exile.demo;
 
 import com.tcn.exile.handler.PluginBase;
+import com.tcn.exile.handler.RecordSink;
 import com.tcn.exile.model.*;
 import com.tcn.exile.model.event.*;
 import com.tcn.exile.service.ConfigService;
@@ -129,6 +130,19 @@ public class DemoPlugin extends PluginBase {
         "");
   }
 
+  /**
+   * Streams the whole pool, one record at a time, with no paging. Returning {@code false} (having
+   * sent nothing) falls back to {@link #getPoolRecords}. A plugin only needs one of the two.
+   */
+  @Override
+  public boolean streamPoolRecords(String orgId, String poolId, RecordSink sink) throws Exception {
+    log.info("streamPoolRecords called org={} pool={}", orgId, poolId);
+    sink.send(new DataRecord(poolId, "rec-1", Map.of("name", "John Doe", "phone", "+15551234567")));
+    sink.send(
+        new DataRecord(poolId, "rec-2", Map.of("name", "Jane Smith", "phone", "+15559876543")));
+    return true;
+  }
+
   @Override
   public Page<DataRecord> searchRecords(
       String orgId, List<Filter> filters, String pageToken, int pageSize) {
@@ -239,5 +253,52 @@ public class DemoPlugin extends PluginBase {
   public void onTask(TaskEvent event) throws Exception {
     log.info("Task: sid={} status={}", event.taskSid(), event.status());
     simulateProcessing("Task", String.valueOf(event.taskSid()));
+  }
+
+  @Override
+  public void onPipelineResult(PipelineResultEvent event) throws Exception {
+    log.info(
+        "PipelineResult: name={} entrypoint={} records={} exchanges={}",
+        event.name(),
+        event.entrypointId(),
+        event.recordCount(),
+        event.exchanges().size());
+    event
+        .exchanges()
+        .forEach(
+            (id, ex) ->
+                log.info(
+                    "  exchange {}: status={} in={} out={} message={}",
+                    id,
+                    ex.status(),
+                    ex.inputRecordCount(),
+                    ex.outputRecordCount(),
+                    ex.systemMessage()));
+    simulateProcessing("PipelineResult", event.eventId());
+  }
+
+  @Override
+  public void onTaskGroup(TaskGroupEvent event) throws Exception {
+    log.info(
+        "TaskGroup: id={} name={} state={} statusCode={}",
+        event.taskGroupId(),
+        event.name(),
+        event.state(),
+        event.statusCode());
+    simulateProcessing("TaskGroup", event.taskGroupId());
+  }
+
+  @Override
+  public void onMessageStatus(MessageStatusEvent event) throws Exception {
+    log.info(
+        "MessageStatus: ref={} status={} channel={} campaign={} to={} record={} metadata={}",
+        event.messageRef(),
+        event.status(),
+        event.channel(),
+        event.campaignSid(),
+        event.customerAddress(),
+        event.recordId(),
+        event.metadata());
+    simulateProcessing("MessageStatus", event.messageRef());
   }
 }
