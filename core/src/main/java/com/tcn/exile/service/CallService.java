@@ -63,6 +63,17 @@ public final class CallService {
       String destAgentId,
       String destPhone,
       Map<String, Long> destSkills) {
+    transfer(partnerAgentId, kind, action, destAgentId, destPhone, null, destSkills);
+  }
+
+  public void transfer(
+      String partnerAgentId,
+      String kind,
+      String action,
+      String destAgentId,
+      String destPhone,
+      String destCallerId,
+      Map<String, Long> destSkills) {
     var req =
         build.buf.gen.tcnapi.exile.gate.v3.TransferRequest.newBuilder()
             .setPartnerAgentId(partnerAgentId);
@@ -77,9 +88,11 @@ public final class CallService {
           build.buf.gen.tcnapi.exile.gate.v3.TransferRequest.AgentDestination.newBuilder()
               .setPartnerAgentId(destAgentId));
     } else if (destPhone != null) {
-      req.setOutbound(
+      var outbound =
           build.buf.gen.tcnapi.exile.gate.v3.TransferRequest.OutboundDestination.newBuilder()
-              .setPhoneNumber(destPhone));
+              .setPhoneNumber(destPhone);
+      if (destCallerId != null && !destCallerId.isBlank()) outbound.setCallerId(destCallerId);
+      req.setOutbound(outbound);
     } else if (destSkills != null) {
       req.setQueue(
           build.buf.gen.tcnapi.exile.gate.v3.TransferRequest.QueueDestination.newBuilder()
